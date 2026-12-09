@@ -21,6 +21,7 @@ import {
   calculateAge,
 } from '../data/clinicalPresets';
 import ImageUploader from './ImageUploader';
+import PatientSearchSelect from './PatientSearchSelect';
 
 const EMPTY_MMII = {
   paciente_id: '',
@@ -198,18 +199,12 @@ export default function DopplerMMIIView({
                       + Nuevo Paciente rápido
                     </button>
                   </label>
-                  <select
-                    className="select"
+                  <PatientSearchSelect
+                    pacientes={pacientes}
                     value={form.paciente_id}
-                    onChange={(e) => setForm({ ...form, paciente_id: e.target.value })}
-                  >
-                    <option value="">Seleccionar paciente...</option>
-                    {pacientes.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nombre} {p.dni ? `— DNI ${p.dni}` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(id) => setForm({ ...form, paciente_id: id })}
+                    onQuickCreate={onQuickCreatePatient}
+                  />
                 </div>
 
                 {selectedPac && (
