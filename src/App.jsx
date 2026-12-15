@@ -25,7 +25,7 @@ import PdfPreviewModal from './components/PdfPreviewModal';
 import WhatsAppSendModal from './components/WhatsAppSendModal';
 import { dataService } from './services/dataService';
 import { isSupabaseConfigured } from './lib/supabase';
-import { DEFAULT_CONFIG, OBRAS_SOCIALES } from './data/clinicalPresets';
+import { DEFAULT_CONFIG, OBRAS_SOCIALES, calculateAge } from './data/clinicalPresets';
 import { normalizeArgentinePhone } from './services/builderbotApi';
 
 export default function App() {
@@ -55,6 +55,7 @@ export default function App() {
   const [quickPatientForm, setQuickPatientForm] = useState({
     nombre: '',
     dni: '',
+    fecha_nacimiento: '',
     telefono: '',
     obra_social: '',
     genero: 'Masculino',
@@ -237,6 +238,7 @@ export default function App() {
       setQuickPatientForm({
         nombre: '',
         dni: '',
+        fecha_nacimiento: '',
         telefono: '',
         obra_social: '',
         genero: 'Masculino',
@@ -601,6 +603,46 @@ export default function App() {
                         setQuickPatientForm({ ...quickPatientForm, dni: e.target.value })
                       }
                     />
+                  </div>
+                  <div className="field">
+                    <label className="field__label">
+                      <span>Fecha de Nacimiento</span>
+                      {calculateAge(quickPatientForm.fecha_nacimiento) !== '' && (
+                        <span className="badge badge--red">
+                          {calculateAge(quickPatientForm.fecha_nacimiento)} años
+                        </span>
+                      )}
+                    </label>
+                    <input
+                      type="date"
+                      className="input"
+                      value={quickPatientForm.fecha_nacimiento}
+                      onChange={(e) =>
+                        setQuickPatientForm({
+                          ...quickPatientForm,
+                          fecha_nacimiento: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field__label">Género</label>
+                    <div className="segmented">
+                      {['Masculino', 'Femenino'].map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          className={`segmented__btn ${
+                            quickPatientForm.genero === g ? 'segmented__btn--active' : ''
+                          }`}
+                          onClick={() =>
+                            setQuickPatientForm({ ...quickPatientForm, genero: g })
+                          }
+                        >
+                          {g}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div className="field">
                     <label className="field__label">Teléfono WhatsApp</label>

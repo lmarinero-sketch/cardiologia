@@ -307,37 +307,42 @@ function addImagesAndSignature(doc, imagenes, config, currentY) {
 
   let y = currentY;
 
-  // Imágenes ecográficas (si hay, en página limpia con grilla elegante 2xN)
+  // Imágenes ecográficas (tamaño grande y adaptativo para aprovechar toda la hoja A4)
   if (validImages.length > 0) {
     doc.addPage();
     doc.setFillColor(...COLORS.crimson);
     doc.rect(0, 0, pageWidth, 2.2, 'F');
-    y = 14;
+    y = 12;
+
+    const imgMargin = 10;
+    const imgContentW = pageWidth - imgMargin * 2;
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(...COLORS.crimsonDark);
-    doc.text('REGISTRO FOTOGRÁFICO DEL ESTUDIO', margin, y);
-    y += 5;
+    doc.text('REGISTRO FOTOGRÁFICO DEL ESTUDIO', imgMargin, y);
+    y += 4.5;
 
-    const gap = 5;
-    const cellW = (contentW - gap) / 2;
-    const cellH = 58;
+    const count = validImages.length;
+    const cols = count <= 2 ? 1 : 2;
+    const gap = 4;
+    const cellW = cols === 1 ? imgContentW : (imgContentW - gap) / 2;
+    const cellH = count === 1 ? 128 : count === 2 ? 102 : count <= 4 ? 86 : 72;
 
     validImages.forEach((imgData, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const x = margin + col * (cellW + gap);
-      const imgY = y + row * (cellH + gap + 4);
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = imgMargin + col * (cellW + gap);
+      const imgY = y + row * (cellH + gap);
 
       doc.setFillColor(15, 23, 42);
       doc.setDrawColor(...COLORS.slate200);
-      doc.setLineWidth(0.4);
+      doc.setLineWidth(0.35);
       doc.roundedRect(x, imgY, cellW, cellH, 1.8, 1.8, 'FD');
 
       try {
         const format = imgData.includes('image/png') ? 'PNG' : 'JPEG';
-        doc.addImage(imgData, format, x + 1, imgY + 1, cellW - 2, cellH - 2, undefined, 'FAST');
+        doc.addImage(imgData, format, x + 0.8, imgY + 0.8, cellW - 1.6, cellH - 1.6, undefined, 'FAST');
       } catch {
         doc.setFontSize(8);
         doc.setTextColor(255, 255, 255);
@@ -345,8 +350,8 @@ function addImagesAndSignature(doc, imagenes, config, currentY) {
       }
     });
 
-    const totalRows = Math.ceil(validImages.length / 2);
-    y = y + totalRows * (cellH + gap + 4) + 6;
+    const totalRows = Math.ceil(count / cols);
+    y = y + totalRows * (cellH + gap) + 5;
   }
 
   // Bloque de firma y nota (en la misma página si entra, sin crear páginas casi vacías)

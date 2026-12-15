@@ -6,7 +6,7 @@ const BUCKET_NAME = 'cardio-estudios-media';
  * Comprime una imagen ecográfica en el navegador para que el PDF sea liviano
  * y se envíe rápidamente por WhatsApp.
  */
-export function compressImageFile(file, maxWidth = 1000, quality = 0.82) {
+export function compressImageFile(file, maxWidth = 1400, quality = 0.88) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
